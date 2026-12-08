@@ -204,6 +204,7 @@ def set_values(text: str, changes: dict) -> str:
             if value.strip().startswith("[") and value.count("[") > value.count("]"):
                 while not lines[i].strip().startswith("]"):   # skip the rest of a multi-line list
                     i += 1
+                comment = _split_comment(lines[i])[1]         # a comment after the closing bracket stays
             new = f"{key} = {_toml(changes[full])}"
             comment_col = len(line) - len(comment.lstrip())   # keep comments aligned where they were
             out.append(new + (" " * max(1, comment_col - len(new)) + comment.lstrip() if comment else ""))
