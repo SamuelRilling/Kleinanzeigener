@@ -29,6 +29,8 @@ NOT_INSTALLED_BEFORE_RE = re.compile(
 NOT_INSTALLED_AFTER_RE = re.compile(
     # "32GB, erweiterbar auf 128GB" keeps the 32: only words that turn the number itself into a limit
     r"^\W*(?:[\w.+-]+\W+)?(?:M(?:Ö|OE)GLICH|UNTERST(?:Ü|UE)TZT|READY|SUPPORT|KOMPATIBEL)")
+# A part offered as an example or suggestion, not installed ("beispielsweise einer RTX 3060")
+HYPOTHETICAL_RE = re.compile(r"BEISPIELSWEISE|Z\.\s?B\.|ZUM\s+BEISPIEL|EMPFEHLE|EMPFOHLEN")
 NEGATION_RE = re.compile(r"(?:KEIN\w*|OHNE|NICHT|NIE)\s+(?:[\w.+-]+\s+)?$")
 CONTEXT_CHARS = 40
 
@@ -54,7 +56,8 @@ def installed(clause: str, start: int, end: int) -> bool:
     """False when the match at clause[start:end] is a limit, support note or history."""
     before = clause[max(0, start - CONTEXT_CHARS):start]
     after = clause[end:end + CONTEXT_CHARS]
-    return not (NOT_INSTALLED_BEFORE_RE.search(before) or NOT_INSTALLED_AFTER_RE.search(after))
+    return not (NOT_INSTALLED_BEFORE_RE.search(before) or NOT_INSTALLED_AFTER_RE.search(after)
+                or HYPOTHETICAL_RE.search(before))
 
 
 def negated(clause: str, start: int) -> bool:

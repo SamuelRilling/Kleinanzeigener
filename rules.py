@@ -25,6 +25,13 @@ PRICE_SCOPE_RE = re.compile(
     r"preis\s+(?:gilt\s+)?(?:nur\s+)?f(?:ü|ue)r\s+(?:die\s+|den\s+|das\s+)?(?:grafikkarte|gpu|graka|cpu|prozessor|ram|"
     r"arbeitsspeicher|mainboard|netzteil|geh(?:ä|ae)use|einzel)|preis\s+pro\s+(?:st(?:ü|ue)ck|teil|komponente)|"
     r"st(?:ü|ue)ckpreis|einzelpreis|preise?\s+(?:siehe|laut)\s+(?:beschreibung|liste)|\bab\s+\d+\s*(?:€|euro)|anzahlung")
+# Budget micro-ATX boards with 2 DIMM slots (H510M, A520M …)
+TWO_SLOT_BOARD_RE = re.compile(r"(?<![A-Z0-9])(?:H310|H410|H510|H610|A320|A520)[\s-]?M(?![A-Z0-9])")
+# A set of parts, not a PC: "bundle" / "Aufrüstkit" in a title that does not call it a PC
+PARTS_SET_RE = re.compile(r"\bbundle\b|aufr(?:ü|ue)st[\s-]*(?:kit|set|paket)")
+WHOLE_PC_RE = re.compile(r"\bpc\b|rechner|computer|\bsystem\b|komplett|tower")
+# "600 € VB" written in the text of a listing whose price field is not VB
+VB_TEXT_RE = re.compile(r"(?:€|\beur(?:o)?\b)\s*\(?vb\b|\bvhb\b|verhandlungsbasis")
 BUNDLE_RE = re.compile(r"aufr(?:ü|ue)st[\s-]*(?:kit|set|pc|paket)|\bbundle\b|\bkit\b")
 TIER_NAMES = {0: "0 (24 GB NVIDIA)", 1: "1", 2: "2", 3: "3 (no day-one agent)",
               4: "4 (AM4 64 GB+, or Intel with one drawback)",
@@ -80,10 +87,12 @@ def extract(title: str, desc: str) -> dict:
     if layout and ram and layout[0] * layout[1] != ram:
         layout = None
     case = parse.parse_case(title, desc)
-    two_slots = chipset == "A620" or case["sff"]
+    two_slots = chipset == "A620" or case["sff"] or bool(TWO_SLOT_BOARD_RE.search(text.upper()))
+    if not ram and parse.ram_missing(title, desc):
+        ram, layout = 0, (0, 0)
     if layout and not ram_conflict:
         ram_layout = _val(layout, "stated")
-    elif ram:
+    elif ram:                                         # (0 = sold without RAM: layout stated above)
         worst = (2, ram // 2) if ram in (48, 96) or ram <= 16 or two_slots else (4, ram // 4)
         ram_layout = _val(worst, "assumed")
     else:
@@ -91,22 +100,29 @@ def extract(title: str, desc: str) -> dict:
 
     psu = parse.parse_psu(title, desc) or {"watts": None, "trusted": False, "missing": False}
     storage = parse.parse_storage(title, desc)
+    parts_set = bool(PARTS_SET_RE.search(title.lower())) and not WHOLE_PC_RE.search(title.lower())
+    if parts_set and not (psu["watts"] or psu["trusted"]):
+        psu = {**psu, "missing": True}
+    if parts_set and not storage["gb"]:
+        storage = {**storage, "missing": True}
     cooler = parse.parse_cooler(title, desc)
     intel = hardware.intel_facts(cpu, chipset, ddr) if platform == "INTEL" else None
     return {
         "intel": intel, "ddr_stated": ddr is not None,
         "gpu": gpu, "cpu": cpu, "chipset": chipset, "case": case,
         "platform": _val(platform, platform_src),
-        "ram_gb": _val(ram or 16, "stated" if ram and not ram_conflict else "assumed"),
+        "ram_gb": _val(16 if ram is None else ram, "stated" if ram is not None and not ram_conflict else "assumed"),
         "ram_layout": ram_layout,
         # unstated DDR: AM5 and Core Ultra 5, else 4 (the worst case on LGA1700)
         "ddr": ddr or (5 if platform == "AM5" or (intel and intel["gen"] >= parse.ULTRA_GEN)
                        else 4 if platform in ("AM4", "INTEL") else None),
         "two_slots": two_slots,
+        "parts_set": parts_set,
         "itx": case["sff"],
         "psu": _val(psu, "stated" if psu["watts"] or psu["trusted"] or psu["missing"] else "assumed"),
         "cooler": _val(cooler or "stock", "stated" if cooler else "assumed"),
-        "storage": _val(storage, "stated" if (storage["gb"] and storage["nvme"]) or storage["missing"] else "assumed"),
+        "storage": _val(storage, "stated" if (storage["gb"] and storage["nvme"]) or storage["sata"]
+                        or storage["missing"] else "assumed"),
         "conflicts": [p for p, bad in (("gpu", (gpu or {}).get("conflict")), ("cpu", (cpu or {}).get("conflict")),
                                        ("ram", ram_conflict)) if bad],
     }
@@ -173,11 +189,11 @@ def fix_ledger(b: dict, policy: Policy = DEFAULT_POLICY, bundle: bool = False) -
         out["cooler"] = (policy.fix_cooler, b["cooler"]["src"] == "stated")   # a stated stock cooler
     st = b["storage"]["v"]
     if not (st["nvme"] and (st["gb"] or 0) >= 960):
-        out["ssd"] = (policy.fix_ssd, st["missing"] or (st["gb"] is not None and st["gb"] < 960))
+        out["ssd"] = (policy.fix_ssd, st["missing"] or st.get("sata", False) or (st["gb"] is not None and st["gb"] < 960))
     if bundle:
         out["gpu"] = (policy.fix_gpu, True)
-        if not b["case"]["name"]:
-            out["case"] = (policy.fix_case, True)
+    if (bundle or b.get("parts_set")) and not b["case"]["name"]:
+        out["case"] = (policy.fix_case, True)
     return out
 
 
@@ -425,7 +441,7 @@ def assess(ad: dict, policy: Policy = DEFAULT_POLICY, gpu_median: float | None =
     title, desc = ad.get("title", ""), ad.get("description", "")
     attrs = ad.get("attributes") or {}
     ask = round(ad.get("price_amount") or 0)
-    vb = ad.get("price_type") == "PLEASE_CONTACT"
+    vb = ad.get("price_type") == "PLEASE_CONTACT" or bool(VB_TEXT_RE.search(desc.lower()))
     b = extract(title, desc)
     fatal = parse.fatal_reason(title, desc, attrs)
     if fatal in FATAL_SWITCHES and getattr(policy, FATAL_SWITCHES[fatal]):
@@ -504,6 +520,8 @@ def _flags(rec: dict, t: int | None, policy: Policy) -> list[str]:
                                     ("raptor_lake_check_bios", i["raptor_lake"])) if on]
     if rec["pickup_only"]:
         f.append("pickup_only")
+    if b.get("parts_set"):
+        f.append("parts_set")
     if rec["value"]:
         f.append(f"{rec['value']}priced_{abs(round(rec['fair_delta'] * 100))}pct")
     if rec["fair_doubts"]:

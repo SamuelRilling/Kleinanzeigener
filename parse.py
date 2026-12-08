@@ -4,8 +4,9 @@ import re
 
 from text import by_priority, clauses, installed, labelled, negated
 
-GPU_LEADS = {"RTX": "(?:RTX|GTX|GEFORCE)", "GTX": "(?:RTX|GTX|GEFORCE)", "RX": "(?:RX|RADEON)", "ARC": "ARC"}
-VENDOR = {"RTX": "nvidia", "GTX": "nvidia", "RX": "amd", "ARC": "intel"}
+GPU_LEADS = {"RTX": "(?:RTX|GTX|GEFORCE)", "GTX": "(?:RTX|GTX|GEFORCE)", "GT": r"(?:GEFORCE\s*)?GT",
+             "RX": "(?:RX|RADEON)", "ARC": "ARC"}
+VENDOR = {"RTX": "nvidia", "GTX": "nvidia", "GT": "nvidia", "RX": "amd", "ARC": "intel"}
 
 
 def _gpu(name, vram, prefix=False):
@@ -33,7 +34,8 @@ GPUS = [
     _gpu("RTX 2070 Super", (8,)), _gpu("RTX 2070", (8,)), _gpu("RTX 2060 Super", (8,)), _gpu("RTX 2060", (6, 12)),
     _gpu("GTX 1660 Ti", (6,)), _gpu("GTX 1660 Super", (6,)), _gpu("GTX 1660", (6,)), _gpu("GTX 1650", (4,)),
     _gpu("GTX 1080 Ti", (11,)), _gpu("GTX 1080", (8,)), _gpu("GTX 1070 Ti", (8,)), _gpu("GTX 1070", (8,)),
-    _gpu("GTX 1060", (3, 6)), _gpu("GTX 1050 Ti", (4,)),
+    _gpu("GTX 1060", (3, 6)), _gpu("GTX 1050 Ti", (4,)), _gpu("GTX 1050", (2,)), _gpu("GTX 980", (4,)),
+    _gpu("GTX 970", (4,)), _gpu("GT 1030", (2,)), _gpu("GT 730", (2,)), _gpu("GT 710", (2,)),
     _gpu("RX 9070 XT", (16,)), _gpu("RX 9070", (16,)), _gpu("RX 9060 XT", (8, 16)),
     _gpu("RX 7900 XTX", (24,)), _gpu("RX 7900 XT", (20,)), _gpu("RX 7900 GRE", (16,)),
     _gpu("RX 7800 XT", (16,)), _gpu("RX 7700 XT", (12,)), _gpu("RX 7600 XT", (16,)), _gpu("RX 7600", (8,)),
@@ -41,11 +43,13 @@ GPUS = [
     _gpu("RX 6750 XT", (12,)), _gpu("RX 6700 XT", (12,)), _gpu("RX 6700", (10,)), _gpu("RX 6650 XT", (8,)),
     _gpu("RX 6600 XT", (8,)), _gpu("RX 6600", (8,)), _gpu("RX 6500 XT", (4,)),
     _gpu("RX 5700 XT", (8,), True), _gpu("RX 5700", (8,), True), _gpu("RX 5600 XT", (6,), True),
-    _gpu("RX 580", (4, 8), True), _gpu("RX 570", (4, 8), True),
+    _gpu("RX 5500 XT", (4, 8), True), _gpu("RX 580", (4, 8), True), _gpu("RX 570", (4, 8), True),
+    _gpu("RX 560", (4,), True), _gpu("RX 550", (2, 4), True),
     _gpu("ARC B580", (12,)), _gpu("ARC A770", (8, 16)), _gpu("ARC A750", (8,)),
 ]
 OPTIMISTIC_VRAM = {"RTX 3060": 12}   # Priming 6.2: assume 12 GB but flag; every other twin: assume the smaller
-VRAM_AFTER_RE = re.compile(r"^[\s,/()\-:]*(?:MIT\s+)?(\d{1,2})\s*G(?:B)?(?![A-Z])")
+VRAM_AFTER_RE = re.compile(r"^[\s,/()\-:]*(?:MIT\s+)?(?:(?!RAM\b|DDR|UND\b|MIT\b)[A-Z]+\.?[\s-]+){0,3}"
+                           r"(\d{1,2})\s*G(?:B)?(?![A-Z])(?!\s*(?:RAM|DDR|ARBEITS))")
 
 INTEL_CORE_RE = re.compile(r"(?<!\w)(?:CORE\s*)?I([3579])[\s-]?(\d{4,5})([A-Z]{0,2})(?![A-Z0-9])")
 INTEL_ULTRA_RE = re.compile(r"(?<!\w)(?:CORE\s*)?ULTRA\s*([3579])[\s-]*(2\d\d)([A-Z]{0,2})(?![A-Z0-9])")
@@ -87,7 +91,13 @@ TOWER_RE = re.compile(r"PEERLESS|ASSASSIN|PHANTOM\s*SPIRIT|\bAK\d{3}\b|DARK\s*RO
                       r"TURMK(?:Ü|UE)HLER|TOWER[\s-]*K(?:Ü|UE)HLER|LUFTK(?:Ü|UE)HLER")
 STOCK_COOLER_RE = re.compile(r"BOXED|WRAITH|STOCK[\s-]*K(?:Ü|UE)HLER|ORIGINAL[\s-]*K(?:Ü|UE)HLER")
 
-NVME_RE = re.compile(r"NVME|M\.2|(?<!\w)M2(?!\w)")
+# a free "M.2-Slot" is a socket, not a drive
+NVME_RE = re.compile(r"NVME|(?:M\.2|(?<!\w)M2(?!\w))(?![\s-]*(?:SLOT|STECKPL|ANSCHL|STEPL))")
+# SATA SSDs by name: the Brief wants NVMe, so a named SATA drive is a confirmed SSD fix
+SATA_RE = re.compile(r"SATA[\s-]*(?:III|3)?[\s-]*SSD|SSD\W{1,3}SATA|\b8[5-7]0\s*(?:EVO|QVO|PRO)\b|\b(?:MX|BX)500\b|\bA400\b|\bSU[68]\d0\b")
+# "Speicher würde extra kosten", "SSD gegen Aufpreis": storage not included
+STORAGE_EXTRA_RE = re.compile(r"(?<!ARBEITS)(?:SPEICHER|SSD|FESTPLATTE)\w*\W+(?:\w+\W+){0,3}?"
+                              r"(?:EXTRA|GEGEN\s+AUFPREIS|SEPARAT|NICHT\s+(?:DABEI|INKLUSIVE|ENTHALTEN))")
 SSD_CAP_RE = re.compile(r"(\d+(?:[.,]\d)?) *(TB|GB) *(?:(?!\d+ *[GT]B|DDR)[A-Z0-9.+\-]+ *){0,3}?(?:NVME|M\.2|M2|SSD)|"
                         r"(?:NVME|M\.2|M2|SSD)\D{0,25}?(\d+(?:[.,]\d)?)\s*(TB|GB)")
 
@@ -140,7 +150,7 @@ def parse_gpu(title: str, desc: str) -> dict | None:
     clause, (_, _, (name, _, options, vendor)) = hits[0]
     stated = None
     for c, (_, e, item) in hits:
-        said = VRAM_AFTER_RE.match(c[e:e + 25])
+        said = VRAM_AFTER_RE.match(c[e:e + 35])
         if item[0] == name and said and int(said.group(1)) in options:
             stated = int(said.group(1))
             break
@@ -254,6 +264,14 @@ def parse_ram_layout(title: str, desc: str) -> tuple[int, int] | None:
     return None
 
 
+RAM_WORD_RE = re.compile(r"ARBEITSSPEICHER|(?<!\w)RAM(?!\w)")
+
+
+def ram_missing(title: str, desc: str) -> bool:
+    """ "Ohne Arbeitsspeicher", "kein RAM": sold without RAM."""
+    return any(negated(c, m.start()) for c in clauses(title, desc) for m in RAM_WORD_RE.finditer(c))
+
+
 def parse_ddr(text: str) -> int | None:
     m = DDR_RE.search(text.upper())
     return int(m.group(1)) if m else None
@@ -289,18 +307,24 @@ STORAGE_WORD_RE = re.compile(r"SSD|NVME|M\.2|(?<!\w)M2(?!\w)|FESTPLATTE")
 
 
 def parse_storage(title: str, desc: str) -> dict:
-    """{nvme, gb, missing}; gb is the largest SSD capacity stated in a storage clause."""
-    cls = [c for c in by_priority(clauses(title, desc), "storage") if STORAGE_WORD_RE.search(c)]
-    gbs, nvme, missing = [], False, False
+    """{nvme, sata, gb, missing}; gb is the largest SSD capacity stated in a storage clause."""
+    all_cls = clauses(title, desc)
+    cls = [c for c in by_priority(all_cls, "storage") if STORAGE_WORD_RE.search(c) or SATA_RE.search(c)
+           or labelled([c], "storage")]
+    gbs, nvme, sata = [], False, False
+    missing = any(STORAGE_EXTRA_RE.search(c) for c in all_cls)
     for c in cls:
-        if negated(c, STORAGE_WORD_RE.search(c).start()):
+        word = STORAGE_WORD_RE.search(c)
+        if word and negated(c, word.start()):
             missing = True
             continue
         nvme = nvme or bool(NVME_RE.search(c))
+        sata = sata or bool(SATA_RE.search(c))
         for m in SSD_CAP_RE.finditer(c):
             num, unit = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
             gbs.append(float(num.replace(",", ".")) * (1000 if unit == "TB" else 1))
-    return {"nvme": nvme, "gb": int(max(gbs)) if gbs else None, "missing": missing and not gbs}
+    return {"nvme": nvme, "sata": sata and not nvme, "gb": int(max(gbs)) if gbs else None,
+            "missing": missing and not gbs}
 
 
 def parse_case(title: str, desc: str) -> dict:

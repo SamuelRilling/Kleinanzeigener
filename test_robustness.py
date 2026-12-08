@@ -49,7 +49,7 @@ def test_psu_missing(desc):
 
 def test_storage_missing_and_present():
     assert parse_storage("PC", "ohne SSD")["missing"]
-    assert parse_storage("PC", "1TB NVMe SSD | ohne HDD") == {"nvme": True, "gb": 1000, "missing": False}
+    assert parse_storage("PC", "1TB NVMe SSD | ohne HDD") == {"nvme": True, "sata": False, "gb": 1000, "missing": False}
 
 
 def test_case_line():

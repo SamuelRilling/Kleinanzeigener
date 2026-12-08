@@ -108,7 +108,7 @@ def test_psu_unmentioned():
     ("500GB SSD + 2TB HDD", False, 500),
 ])
 def test_storage(text, nvme, gb):
-    assert parse_storage("PC", text) == {"nvme": nvme, "gb": gb, "missing": False}
+    assert parse_storage("PC", text) == {"nvme": nvme, "sata": False, "gb": gb, "missing": False}
 
 
 @pytest.mark.parametrize("title, desc, reason", [
