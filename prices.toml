@@ -1,0 +1,252 @@
+[meta]
+updated = "2026-12-08"
+dataset = "2026-12-08_105632"
+whole_pc_factor = 1.074
+base_eur = 86
+listings_used = 829
+holdout_error = 0.109
+warnings = ["110 of 236 keys left at seed (mostly parts in 1-2 listings)", "677 of 1036 rows are VB: asks run high", "8 listings repeat another's title and ask", "198 of 236 keys are marked missing: older parts have no real new price, so the doubtful flag is common"]
+
+[gpu]
+"ARC A750" = { used = 182, new = 260, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"ARC B580" = { used = 305, new = 436, n = 2, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"GTX 1050 Ti" = { used = 84, new = 110, n = 18, spread = 0.14, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"GTX 1060" = { used = 113, new = 150, n = 39, spread = 0.12, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"GTX 1070" = { used = 116, new = 190, n = 44, spread = 0.11, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"GTX 1070 Ti" = { used = 144, new = 220, n = 9, spread = 0.11, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part; capped at GTX 1080" }
+"GTX 1080" = { used = 144, new = 240, n = 46, spread = 0.13, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"GTX 1080 Ti" = { used = 178, new = 330, n = 28, spread = 0.13, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"GTX 1650" = { used = 120, new = 150, n = 29, spread = 0.16, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"GTX 1660" = { used = 126, new = 190, n = 20, spread = 0.1, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"GTX 1660 Super" = { used = 141, new = 210, n = 29, spread = 0.16, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"GTX 1660 Ti" = { used = 142, new = 210, n = 10, spread = 0.14, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RTX 2060" = { used = 177, new = 260, n = 42, spread = 0.14, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RTX 2060 Super" = { used = 227, new = 310, n = 27, spread = 0.11, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RTX 2070" = { used = 187, new = 320, n = 43, spread = 0.14, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RTX 2070 Super" = { used = 252, new = 360, n = 49, spread = 0.11, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RTX 2080" = { used = 244, new = 380, n = 21, spread = 0.09, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RTX 2080 Super" = { used = 261, new = 410, n = 21, spread = 0.07, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RTX 2080 Ti" = { used = 347, new = 510, n = 16, spread = 0.09, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RTX 3050" = { used = 211, new = 274, n = 40, spread = 0.11, basis = "fit", source = "geizhals.de 2026-12-08", check = "off", note = "depreciation guide expects ~126" }
+"RTX 3060" = { used = 310, new = 429, n = 47, spread = 0.06, basis = "fit", source = "geizhals.de 2026-12-08", check = "off", note = "depreciation guide expects ~128" }
+"RTX 3060 Ti" = { used = 324, new = 450, n = 52, spread = 0.06, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RTX 3070" = { used = 347, new = 500, n = 46, spread = 0.07, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RTX 3070 Ti" = { used = 384, new = 540, n = 4, spread = 0.06, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RTX 3080" = { used = 455, new = 650, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"RTX 4060" = { used = 350, new = 460, n = 18, spread = 0.09, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RTX 4060 Ti" = { used = 362, new = 550, n = 7, spread = 0.08, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RTX 4070" = { used = 490, new = 700, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"RTX 5060" = { used = 349, new = 499, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"RX 5600 XT" = { used = 165, new = 240, n = 3, spread = 0.01, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part; capped at RX 5700" }
+"RX 570" = { used = 70, new = 100, n = 6, spread = 0.18, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RX 5700" = { used = 165, new = 270, n = 8, spread = 0.17, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RX 5700 XT" = { used = 207, new = 300, n = 29, spread = 0.12, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RX 580" = { used = 99, new = 120, n = 17, spread = 0.13, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RX 6500 XT" = { used = 112, new = 160, n = 5, spread = 0.24, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RX 6600" = { used = 237, new = 290, n = 17, spread = 0.09, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RX 6600 XT" = { used = 276, new = 330, n = 7, spread = 0.02, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part; levelled 6600 XT / 6650 XT" }
+"RX 6650 XT" = { used = 276, new = 340, n = 6, spread = 0.02, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part; levelled 6600 XT / 6650 XT" }
+"RX 6700" = { used = 276, new = 390, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3); raised to RX 6650 XT" }
+"RX 6700 XT" = { used = 329, new = 430, n = 8, spread = 0.06, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"RX 6750 XT" = { used = 329, new = 460, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3); raised to RX 6700 XT" }
+"RX 7600" = { used = 315, new = 414, n = 3, spread = 0.05, basis = "fit", source = "geizhals.de 2026-12-08", check = "off", note = "depreciation guide expects ~169" }
+"RX 7600 XT" = { used = 315, new = 450, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "only 1 rows in the fit" }
+
+[cpu]
+"Core Ultra 5 225F" = { used = 119, new = 170, n = 0, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i3-10100" = { used = 49, new = 70, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i3-10100F" = { used = 46, new = 65, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i3-12100" = { used = 74, new = 105, n = 0, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i3-12100F" = { used = 70, new = 94, n = 4, spread = 0.11, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"Core i3-12100KF" = { used = 66, new = 95, n = 0, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i3-8100" = { used = 31, new = 45, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-10400" = { used = 92, new = 129, n = 9, spread = 0.14, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"Core i5-10400F" = { used = 83, new = 109, n = 23, spread = 0.14, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"Core i5-10500" = { used = 88, new = 125, n = 2, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "only 2 rows in the fit" }
+"Core i5-10505" = { used = 77, new = 110, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-10600" = { used = 91, new = 130, n = 0, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-10600K" = { used = 100, new = 140, n = 3, spread = 0.06, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i5-10600KF" = { used = 91, new = 130, n = 2, spread = 0.06, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-11400" = { used = 111, new = 159, n = 2, spread = 0.35, basis = "seed", source = "geizhals.de 2026-12-08", check = "missing", note = "only 2 rows in the fit" }
+"Core i5-11400F" = { used = 82, new = 115, n = 10, spread = 0.19, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i5-11400T" = { used = 70, new = 100, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-11600K" = { used = 98, new = 140, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-12400" = { used = 91, new = 130, n = 2, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-12400F" = { used = 97, new = 115, n = 19, spread = 0.08, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"Core i5-12500" = { used = 105, new = 150, n = 0, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-12600K" = { used = 133, new = 190, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-13400F" = { used = 103, new = 156, n = 4, spread = 0.05, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok", note = "family order: levelled i5-13400F / i5-14400F" }
+"Core i5-13600K" = { used = 175, new = 250, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-14400F" = { used = 103, new = 136, n = 4, spread = 0.0, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok", note = "family order: levelled i5-13400F / i5-14400F" }
+"Core i5-14600KF" = { used = 161, new = 230, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-3800" = { used = 21, new = 30, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-4460" = { used = 28, new = 40, n = 2, spread = 0.07, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-4590" = { used = 31, new = 45, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-4590S" = { used = 31, new = 45, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-6400" = { used = 35, new = 50, n = 2, spread = 0.03, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-6500" = { used = 38, new = 55, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-6600" = { used = 42, new = 60, n = 2, spread = 0.1, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-6600K" = { used = 46, new = 65, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-7400" = { used = 38, new = 55, n = 2, spread = 0.22, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "only 2 rows in the fit" }
+"Core i5-7500" = { used = 42, new = 60, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-7600K" = { used = 52, new = 75, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-8400" = { used = 45, new = 75, n = 6, spread = 0.15, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i5-8500" = { used = 56, new = 80, n = 2, spread = 0.11, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-8600" = { used = 63, new = 90, n = 2, spread = 0.03, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-8600K" = { used = 67, new = 100, n = 7, spread = 0.12, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i5-9400" = { used = 61, new = 90, n = 3, spread = 0.02, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i5-9400F" = { used = 52, new = 89, n = 10, spread = 0.04, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"Core i5-9500" = { used = 63, new = 90, n = 5, spread = 0.04, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i5-9600" = { used = 70, new = 100, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i5-9600K" = { used = 66, new = 110, n = 17, spread = 0.15, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i5-9600KF" = { used = 66, new = 105, n = 3, spread = 0.01, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part; capped at 9600K" }
+"Core i7-10700" = { used = 122, new = 180, n = 4, spread = 0.08, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i7-10700F" = { used = 118, new = 180, n = 12, spread = 0.08, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i7-10700K" = { used = 146, new = 200, n = 4, spread = 0.0, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i7-10700KF" = { used = 133, new = 190, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i7-10700T" = { used = 98, new = 140, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i7-11700" = { used = 124, new = 190, n = 4, spread = 0.14, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part; family order: levelled i7-11700 / i7-11700F" }
+"Core i7-11700F" = { used = 124, new = 180, n = 7, spread = 0.18, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part; family order: levelled i7-11700 / i7-11700F" }
+"Core i7-11700K" = { used = 137, new = 210, n = 7, spread = 0.17, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i7-12700F" = { used = 159, new = 240, n = 6, spread = 0.03, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"Core i7-12700KF" = { used = 175, new = 250, n = 2, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i7-2600" = { used = 31, new = 45, n = 0, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i7-2700K" = { used = 38, new = 55, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i7-3770K" = { used = 42, new = 60, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i7-3930K" = { used = 42, new = 60, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i7-4470K" = { used = 52, new = 75, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i7-4770" = { used = 46, new = 65, n = 2, spread = 0.26, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "only 2 rows in the fit" }
+"Core i7-4770K" = { used = 49, new = 70, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "only 1 rows in the fit" }
+"Core i7-4790" = { used = 53, new = 70, n = 3, spread = 0.23, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i7-4790K" = { used = 63, new = 80, n = 9, spread = 0.12, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i7-5820K" = { used = 42, new = 60, n = 0, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i7-5930K" = { used = 49, new = 70, n = 2, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i7-5960X" = { used = 63, new = 90, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i7-6700" = { used = 54, new = 85, n = 6, spread = 0.08, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i7-6700K" = { used = 72, new = 100, n = 24, spread = 0.11, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i7-6800K" = { used = 49, new = 70, n = 2, spread = 0.19, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i7-6850K" = { used = 56, new = 80, n = 0, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i7-6950X" = { used = 105, new = 150, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i7-7700" = { used = 63, new = 105, n = 7, spread = 0.15, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part; family order: levelled i7-7700 / i7-7700K" }
+"Core i7-7700K" = { used = 63, new = 120, n = 24, spread = 0.12, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part; family order: levelled i7-7700 / i7-7700K" }
+"Core i7-7800X" = { used = 63, new = 90, n = 2, spread = 0.11, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i7-8086K" = { used = 112, new = 160, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i7-8700" = { used = 84, new = 135, n = 18, spread = 0.15, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i7-8700K" = { used = 91, new = 150, n = 27, spread = 0.08, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i7-8700T" = { used = 77, new = 110, n = 0, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i7-9700" = { used = 95, new = 160, n = 9, spread = 0.06, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part; family order: levelled i7-9700 / i7-9700F" }
+"Core i7-9700F" = { used = 95, new = 160, n = 8, spread = 0.09, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part; family order: levelled i7-9700 / i7-9700F" }
+"Core i7-9700K" = { used = 112, new = 175, n = 26, spread = 0.1, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i7-9700KF" = { used = 112, new = 170, n = 2, spread = 0.04, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "only 2 rows in the fit; capped at 9700K" }
+"Core i7-9800X" = { used = 84, new = 120, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i9-10850K" = { used = 175, new = 250, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i9-10900F" = { used = 168, new = 240, n = 0, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i9-10900K" = { used = 189, new = 270, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i9-10900KF" = { used = 175, new = 250, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i9-11900K" = { used = 168, new = 240, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i9-11900KF" = { used = 161, new = 230, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i9-7900X" = { used = 105, new = 150, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "only 1 rows in the fit" }
+"Core i9-7920X" = { used = 119, new = 170, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Core i9-9900K" = { used = 144, new = 240, n = 14, spread = 0.08, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Core i9-9900KF" = { used = 161, new = 230, n = 2, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 3 3000G" = { used = 24, new = 35, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 3 3100" = { used = 46, new = 65, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 3 3200G" = { used = 42, new = 60, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 3 3300X" = { used = 56, new = 80, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 3 4100" = { used = 38, new = 55, n = 2, spread = 0.07, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 5 1600" = { used = 33, new = 49, n = 5, spread = 0.07, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"Ryzen 5 1600X" = { used = 38, new = 55, n = 2, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "only 2 rows in the fit" }
+"Ryzen 5 2400G" = { used = 46, new = 65, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 5 2600" = { used = 54, new = 70, n = 27, spread = 0.22, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part; family order: levelled 2600 / 2600X" }
+"Ryzen 5 2600X" = { used = 54, new = 80, n = 14, spread = 0.06, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part; family order: levelled 2600 / 2600X" }
+"Ryzen 5 3400G" = { used = 52, new = 75, n = 0, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 5 3500" = { used = 46, new = 65, n = 2, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 5 3500X" = { used = 56, new = 69, n = 4, spread = 0.15, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"Ryzen 5 3600" = { used = 67, new = 76, n = 78, spread = 0.12, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok", note = "family order: levelled 3600 / 3600X" }
+"Ryzen 5 3600X" = { used = 67, new = 90, n = 18, spread = 0.09, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part; family order: levelled 3600 / 3600X" }
+"Ryzen 5 3600XT" = { used = 72, new = 100, n = 4, spread = 0.14, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Ryzen 5 4500" = { used = 57, new = 68, n = 16, spread = 0.14, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"Ryzen 5 4600G" = { used = 66, new = 95, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 5 4650G" = { used = 70, new = 100, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 5 5000" = { used = 63, new = 90, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 5 5500" = { used = 74, new = 89, n = 19, spread = 0.12, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"Ryzen 5 5500F" = { used = 63, new = 90, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 5 5500GT" = { used = 91, new = 130, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 5 5600" = { used = 94, new = 109, n = 17, spread = 0.06, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok", note = "family order: levelled 5600 / 5600X" }
+"Ryzen 5 5600G" = { used = 111, new = 150, n = 14, spread = 0.05, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Ryzen 5 5600GT" = { used = 105, new = 150, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 5 5600X" = { used = 94, new = 119, n = 27, spread = 0.09, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok", note = "family order: levelled 5600 / 5600X" }
+"Ryzen 5 5600XT" = { used = 88, new = 125, n = 0, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 5 7500F" = { used = 112, new = 160, n = 2, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 5 7500X3D" = { used = 161, new = 230, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 5 7600" = { used = 122, new = 175, n = 0, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 5 8400F" = { used = 105, new = 150, n = 2, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 5 9600X" = { used = 147, new = 210, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 7 1700" = { used = 49, new = 70, n = 2, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 7 1700X" = { used = 52, new = 75, n = 6, spread = 0.06, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Ryzen 7 1800X" = { used = 63, new = 85, n = 4, spread = 0.0, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Ryzen 7 2700" = { used = 59, new = 90, n = 5, spread = 0.29, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part; capped at 2700X" }
+"Ryzen 7 2700X" = { used = 59, new = 99, n = 20, spread = 0.08, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"Ryzen 7 3700X" = { used = 92, new = 119, n = 37, spread = 0.08, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"Ryzen 7 3800" = { used = 91, new = 130, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 7 3800X" = { used = 100, new = 140, n = 12, spread = 0.12, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Ryzen 7 3800XT" = { used = 104, new = 160, n = 3, spread = 0.04, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Ryzen 7 4700G" = { used = 78, new = 111, n = 2, spread = 0.0, basis = "seed", source = "geizhals.de 2026-12-08", check = "missing", note = "only 2 rows in the fit" }
+"Ryzen 7 5700" = { used = 91, new = 130, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 7 5700G" = { used = 133, new = 215, n = 5, spread = 0.14, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"Ryzen 7 5700X" = { used = 125, new = 144, n = 13, spread = 0.08, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"Ryzen 7 5800" = { used = 119, new = 170, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 7 5800X" = { used = 150, new = 187, n = 10, spread = 0.1, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"Ryzen 7 5800X3D" = { used = 245, new = 350, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 9 1950X" = { used = 105, new = 150, n = 2, spread = 0.12, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 9 3900" = { used = 140, new = 200, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"Ryzen 9 3900X" = { used = 131, new = 210, n = 14, spread = 0.08, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Ryzen 9 5900X" = { used = 210, new = 300, n = 2, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "only 2 rows in the fit" }
+
+[ram]
+"DDR3 16 GB" = { used = 55, new = 55, n = 12, spread = 0.2, basis = "fit", source = "geizhals.de listing seen via web search 2026-12-08", check = "ok", note = "capped at new price" }
+"DDR3 32 GB" = { used = 86, new = 100, n = 3, spread = 0.08, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"DDR4 12 GB" = { used = 68, new = 80, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"DDR4 128 GB" = { used = 722, new = 850, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"DDR4 16 GB" = { used = 107, new = 113, n = 507, spread = 0.11, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"DDR4 24 GB" = { used = 138, new = 170, n = 10, spread = 0.1, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"DDR4 32 GB" = { used = 161, new = 224, n = 232, spread = 0.11, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"DDR4 48 GB" = { used = 216, new = 330, n = 2, spread = 0.26, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3); between 32 and 64 GB" }
+"DDR4 64 GB" = { used = 270, new = 430, n = 10, spread = 0.11, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"DDR4 8 GB" = { used = 49, new = 49, n = 10, spread = 0.1, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok", note = "capped at new price" }
+"DDR5 16 GB" = { used = 171, new = 184, n = 23, spread = 0.1, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"DDR5 24 GB" = { used = 255, new = 300, n = 2, spread = 0.02, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"DDR5 32 GB" = { used = 268, new = 420, n = 10, spread = 0.17, basis = "fit", source = "US retail ~$440 (tomshardware.com Nov 2026), converted", check = "ok" }
+"DDR5 64 GB" = { used = 680, new = 800, n = 0, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+
+[board]
+"A320" = { used = 31, new = 45, n = 13, spread = 0.07, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"A520" = { used = 46, new = 50, n = 26, spread = 0.1, basis = "fit", source = "geizhals.de 2026-12-08", check = "off", note = "used/new 0.92" }
+"A620" = { used = 46, new = 65, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
+"AM4 board (unknown)" = { used = 56, new = 65, n = 142, spread = 0.09, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "chipset not stated: no new price, mixed boards" }
+"AM5 board (unknown)" = { used = 70, new = 100, n = 2, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "only 2 rows in the fit" }
+"B350" = { used = 51, new = 55, n = 7, spread = 0.14, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"B360" = { used = 45, new = 70, n = 9, spread = 0.04, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"B365" = { used = 52, new = 75, n = 2, spread = 0.09, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "only 2 rows in the fit" }
+"B450" = { used = 50, new = 66, n = 108, spread = 0.12, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"B460" = { used = 53, new = 75, n = 5, spread = 0.15, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"B550" = { used = 56, new = 76, n = 61, spread = 0.07, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"B560" = { used = 70, new = 90, n = 8, spread = 0.18, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"B650" = { used = 62, new = 76, n = 3, spread = 0.04, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"B660" = { used = 63, new = 99, n = 11, spread = 0.04, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok", note = "family order: levelled B660 / B760" }
+"B760" = { used = 63, new = 69, n = 5, spread = 0.11, basis = "fit", source = "geizhals.de 2026-12-08", check = "conflict", note = "moved >30 % from seed on few rows; family order: levelled B660 / B760" }
+"H310" = { used = 34, new = 55, n = 13, spread = 0.12, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"H370" = { used = 52, new = 75, n = 2, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "only 2 rows in the fit" }
+"H410" = { used = 38, new = 55, n = 9, spread = 0.06, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"H470" = { used = 54, new = 80, n = 3, spread = 0.01, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"H510" = { used = 60, new = 101, n = 13, spread = 0.09, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"H610" = { used = 30, new = 40, n = 3, spread = 0.05, basis = "fit", source = "geizhals.de 2026-12-08", check = "ok" }
+"INTEL board (unknown)" = { used = 50, new = 80, n = 238, spread = 0.11, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "chipset not stated: no new price, mixed boards" }
+"X370" = { used = 52, new = 75, n = 7, spread = 0.06, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"X470" = { used = 60, new = 95, n = 14, spread = 0.12, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"X570" = { used = 96, new = 150, n = 23, spread = 0.1, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Z370" = { used = 56, new = 100, n = 36, spread = 0.11, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part; family order: levelled Z370 / Z390" }
+"Z390" = { used = 56, new = 115, n = 44, spread = 0.11, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part; family order: levelled Z370 / Z390" }
+"Z490" = { used = 92, new = 120, n = 11, spread = 0.04, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Z590" = { used = 98, new = 130, n = 3, spread = 0.0, basis = "fit", source = "neighbour estimate 2026-12-08", check = "missing", note = "no current retail price; seed from neighbouring part" }
+"Z690" = { used = 91, new = 130, n = 1, spread = 0.0, basis = "seed", source = "neighbour estimate 2026-12-08", check = "missing", note = "no new price looked up (n < 3)" }
