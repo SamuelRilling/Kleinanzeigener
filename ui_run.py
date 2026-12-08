@@ -69,7 +69,6 @@ class RunWindow(tk.Toplevel):
         self.status.grid(row=len(rows) + 2, column=0, columnspan=3, sticky="w")
         self.log = tk.Text(self, wrap="word", font=("Consolas", 9), state="disabled")
         self.log.tag_config("warn", foreground="#b00020")
-        self.log.tag_config("summary", font=("Consolas", 10, "bold"))
         scroll = ttk.Scrollbar(self, orient="vertical", command=self.log.yview)
         self.log.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y", pady=(0, 10))
@@ -119,7 +118,7 @@ class RunWindow(tk.Toplevel):
             self._bar("details", c.get("details_done", 0), c.get("details_total", 0))
             step = "reading" if reading else "searching"
             done, total = ((c["details_done"], c["details_total"]) if reading else (requests, self.expected))
-            if c.get("details_done") and c["details_done"] == c["details_total"]:
+            if self.running and c.get("details_done") and c["details_done"] == c["details_total"]:
                 self.status.configure(text="All full listings read: judging and writing the run folder…")
         else:
             done, total, step = c.get("judged", 0) // 2, c.get("judged_total", 0) // 2, "judging"
@@ -127,8 +126,8 @@ class RunWindow(tk.Toplevel):
         if step != self.step:
             self.step, self.step_started = step, now
         left = time_left(done, total, now - self.step_started) if self.running else "—"
-        self.times.configure(text=f"Elapsed {clock(now - self.started)}   ·   about {left} left in this step"
-                                  f"   ·   errors: {self.errors}")
+        ahead = f"   ·   about {left} left in this step" if self.running else ""
+        self.times.configure(text=f"Elapsed {clock(now - self.started)}{ahead}   ·   errors: {self.errors}")
         self.found.configure(text=f"Listings {'found' if self.searching else 'loaded'}: {c.get('found', 0)}")
 
     def _poll(self) -> None:
@@ -151,8 +150,7 @@ class RunWindow(tk.Toplevel):
             self.errors += 1
             self._show(error, "warn")
             self.status.configure(text="Failed. See the message below.", foreground="#b00020")
-        else:
-            self._show("\n" + summary["text"], "summary")
+        else:                       # the summary itself is already in the log
             self.status.configure(text=f"Done. Results in {summary['folder'].name}.", foreground="#1b5e20")
         self._refresh()
         self.on_done(summary)

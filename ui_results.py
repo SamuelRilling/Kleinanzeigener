@@ -1,20 +1,15 @@
-"""Results tab: a saved run as a table (double-click opens the listing), the full card and
-listing text of the selected row with clickable links, and one-click copy of the AI prompt."""
-import json
-import os
+"""The results table of a saved run (double-click opens the listing) with the full card of
+the selected row, and the read-only text box with clickable links the results window uses."""
 import re
 import tkinter as tk
 import webbrowser
 from tkinter import ttk
 
-import config
-import deals
 import report
 
-URL_RE = re.compile(r"(https?://\S+)")
+URL_RE = re.compile(r"(https?://[^\s)\]>|]+)")   # stops at a Markdown link's ")"
 SECTIONS = ("Underpriced", "Featured", "Passing, not featured", "Bundles", "Special cases", "Closest misses",
             "Filtered")
-PRICE_PROMPT = config.ROOT / "prompts" / "price_calibration.md"
 MISSES_SHOWN = 15
 COLUMNS = (("section", "Section", 140), ("ask", "List €", 55), ("eff", "Eff. €", 55), ("worst", "Worst €", 60),
            ("fair", "Fair €", 55), ("delta", "Δ", 45), ("tier", "Tier", 40), ("title", "Listing", 300),
@@ -49,28 +44,43 @@ def details(r: dict) -> str:
             f"{report.eff_txt(r)} € · flags: {', '.join(r['flags'] + r['scam']) or '—'}\n\n> {text}")
 
 
+class LinkText(ttk.Frame):
+    """Scrollable read-only text; URLs are clickable."""
+
+    def __init__(self, master, font=("Segoe UI", 9), height: int = 10) -> None:
+        super().__init__(master)
+        self.text = tk.Text(self, wrap="word", font=font, height=height, state="disabled")
+        scroll = ttk.Scrollbar(self, orient="vertical", command=self.text.yview)
+        self.text.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        self.text.pack(side="left", fill="both", expand=True)
+        self.text.tag_config("link", foreground="#0b57d0", underline=True)
+        self.text.tag_bind("link", "<Button-1>", self._click_link)
+        self.text.tag_bind("link", "<Enter>", lambda _: self.text.configure(cursor="hand2"))
+        self.text.tag_bind("link", "<Leave>", lambda _: self.text.configure(cursor=""))
+
+    def set(self, body: str) -> None:
+        self.text.configure(state="normal")
+        self.text.delete("1.0", "end")
+        for part in URL_RE.split(body):
+            self.text.insert("end", part, ("link",) if URL_RE.fullmatch(part) else ())
+        self.text.configure(state="disabled")
+
+    def _click_link(self, event) -> None:
+        start = self.text.index(f"@{event.x},{event.y}")
+        ranges = self.text.tag_prevrange("link", start + "+1c")
+        if ranges:
+            webbrowser.open(self.text.get(*ranges).strip())
+
+
 class ResultsTab(ttk.Frame):
-    def __init__(self, master, app) -> None:
+    def __init__(self, master, records: list[dict], basis: str) -> None:
         super().__init__(master, padding=10)
-        self.app, self.rows, self.folder = app, {}, None
-        top = ttk.Frame(self)
-        top.pack(fill="x")
-        ttk.Label(top, text="Run:").pack(side="left")
-        self.run_var = tk.StringVar()
-        self.run_box = ttk.Combobox(top, textvariable=self.run_var, width=28, state="readonly")
-        self.run_box.pack(side="left", padx=6)
-        self.run_box.bind("<<ComboboxSelected>>", lambda _: self.show(deals.RUNS_DIR / self.run_var.get()))
-        ttk.Button(top, text="Copy AI prompt", command=lambda: self.copy_prompt("ai_prompt.md")).pack(
-            side="left", padx=(12, 0))
-        ttk.Button(top, text="Copy offer prompt", command=lambda: self.copy_prompt("offer_prompt.md")).pack(
-            side="left", padx=(6, 0))
-        ttk.Button(top, text="Copy performance prompt",
-                   command=lambda: self.copy_prompt("performance_prompt.md")).pack(side="left", padx=(6, 0))
-        ttk.Button(top, text="Copy price prompt", command=self.copy_price_prompt).pack(side="left", padx=(6, 0))
-        ttk.Button(top, text="Open results.md", command=lambda: self._open("results.md")).pack(side="left", padx=6)
-        ttk.Button(top, text="Open folder", command=lambda: self._open("")).pack(side="left")
-        self.summary = ttk.Label(self, text="", wraplength=940, justify="left")
-        self.summary.pack(anchor="w", pady=(8, 4))
+        grouped = group(records)
+        counts = " · ".join(f"{s}: {sum(1 for g, _ in grouped if g == s)}" for s in SECTIONS)
+        ttk.Label(self, wraplength=1050, justify="left",
+                  text=f"{counts}\nBudget judged on the {basis} price. Worst € adds the fixes the listing leaves open. "
+                       "Double-click a row to open the listing; links below are clickable.").pack(anchor="w", pady=(0, 4))
         panes = ttk.PanedWindow(self, orient="vertical")
         panes.pack(fill="both", expand=True)
         table = ttk.Frame(panes)
@@ -88,35 +98,8 @@ class ResultsTab(ttk.Frame):
         for section, color in zip(SECTIONS, colors):
             self.tree.tag_configure(section, background=color)
         panes.add(table, weight=3)
-        self.text = tk.Text(panes, wrap="word", font=("Segoe UI", 9), state="disabled")
-        self.text.tag_config("link", foreground="#0b57d0", underline=True)
-        self.text.tag_bind("link", "<Button-1>", self._click_link)
-        self.text.tag_bind("link", "<Enter>", lambda _: self.text.configure(cursor="hand2"))
-        self.text.tag_bind("link", "<Leave>", lambda _: self.text.configure(cursor=""))
-        panes.add(self.text, weight=2)
-
-    def refresh_runs(self, select: str | None = None) -> None:
-        names = [p.name for p in deals.list_runs()]
-        self.run_box.configure(values=names)
-        if names:
-            self.run_var.set(select if select in names else names[0])
-            self.show(deals.RUNS_DIR / self.run_var.get())
-
-    def show(self, folder) -> None:
-        self.folder = folder
-        run = json.loads((folder / "run.json").read_text(encoding="utf-8"))
-        stats = run.get("stats", {})
-        basis = run.get("settings", {}).get("policy", {}).get("price_basis", "effective")
-        with (folder / "listings.jsonl").open(encoding="utf-8") as f:
-            records = [json.loads(line) for line in f if line.strip()]
-        grouped = group(records)
-        counts = {s: sum(1 for g, _ in grouped if g == s) for s in SECTIONS}
-        source = f"re-evaluation of {stats['review_of']}" if stats.get("review_of") else "search"
-        self.summary.configure(text=f"{folder.name} ({source}): {stats.get('unique', len(records))} listings · "
-                                    + " · ".join(f"{s}: {n}" for s, n in counts.items())
-                                    + f"\nBudget judged on the {basis} price. Worst € adds the fixes the listing "
-                                      "leaves open. Double-click a row to open the listing; links below are clickable.")
-        self.tree.delete(*self.tree.get_children())
+        self.card = LinkText(panes)
+        panes.add(self.card, weight=2)
         self.rows = {}
         for i, (section, r) in enumerate(grouped):
             iid = str(i)
@@ -127,59 +110,15 @@ class ResultsTab(ttk.Frame):
                 report.where(r),
                 ", ".join(r["flags"] + ([r["reject"]] if r["reject"] else []))))
             self.rows[iid] = r
-        self._show_text("Select a row to see its card and full listing text." if grouped else
-                        "Nothing to show in this run.")
+        self.card.set("Select a row to see its card and full listing text." if grouped else
+                      "Nothing to show in this run.")
 
     def _select(self) -> None:
         sel = self.tree.selection()
         if sel:
-            self._show_text(details(self.rows[sel[0]]))
-
-    def _show_text(self, body: str) -> None:
-        self.text.configure(state="normal")
-        self.text.delete("1.0", "end")
-        for part in URL_RE.split(body):   # URLs become clickable links
-            self.text.insert("end", part, ("link",) if URL_RE.fullmatch(part) else ())
-        self.text.configure(state="disabled")
-
-    def _click_link(self, event) -> None:
-        start = self.text.index(f"@{event.x},{event.y}")
-        ranges = self.text.tag_prevrange("link", start + "+1c")
-        if ranges:
-            webbrowser.open(self.text.get(*ranges).strip())
+            self.card.set(details(self.rows[sel[0]]))
 
     def _open_listing(self) -> None:
         sel = self.tree.selection()
         if sel and self.rows[sel[0]].get("url"):
             webbrowser.open(self.rows[sel[0]]["url"])
-
-    def copy_price_prompt(self) -> None:
-        """The calibration prompt, pointed at this run's components.csv and the current table."""
-        if not self.folder:
-            return
-        table = config.ROOT / "prices.toml"
-        current = table.read_text(encoding="utf-8") if table.exists() else "(none yet: start from the template)"
-        text = (PRICE_PROMPT.read_text(encoding="utf-8") + f"\n\n---\n\nDataset: {self.folder / 'components.csv'}\n"
-                f"Full listings: {self.folder / 'listings.jsonl'}\nWrite the result to: {table}\n\n"
-                f"Current prices.toml:\n```toml\n{current}\n```\n")
-        self.clipboard_clear()
-        self.clipboard_append(text)
-        self.summary.configure(text="Price calibration prompt copied, pointed at " + self.folder.name + ".")
-
-    def copy_prompt(self, name: str) -> None:
-        """A prompt file of this run; runs made before the comparison prompts have only ai_prompt.md."""
-        if not self.folder:
-            return
-        path = self.folder / name
-        head = self.summary.cget("text").split("\n")[0]
-        if not path.exists():
-            self.summary.configure(text=head + f"\n{name} is not in this run (an older run): re-evaluate it to add it.")
-            return
-        self.clipboard_clear()
-        self.clipboard_append(path.read_text(encoding="utf-8"))
-        self.summary.configure(text=head + f"\n{name} copied to the clipboard.")
-
-    def _open(self, name: str) -> None:
-        if self.folder:
-            os.startfile(self.folder / name if name else self.folder)
-

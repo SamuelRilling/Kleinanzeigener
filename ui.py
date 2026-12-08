@@ -1,222 +1,167 @@
-"""Launcher window (stdlib tkinter), four tabs:
-  1. Settings        search.toml as editable fields; "Save and start search"
-  2. Selection rules what gets discarded, per-rule counts, re-evaluate a saved run offline
-  3. Run             live counter and log of a search
-  4. Results         a run as a table, card + full text with links, copy the AI prompt"""
+"""The app's main window (stdlib tkinter): every search.toml setting in one table, Run search
+and Re-evaluate saved run, and the saved runs below. A job opens an output window (ui_run),
+its end the results window (ui_window); double-click a saved run to open it again."""
+import json
 import logging
 import os
-import queue
-import threading
 import tkinter as tk
+from pathlib import Path
 from tkinter import ttk
 
 import config
 import deals
-from ui_form import changed, get_key, make_field, parse_list
-from ui_results import ResultsTab
-from ui_rules import RulesTab
+from ui_run import RunWindow
+from ui_settings import SettingsTable
+from ui_window import ResultsWindow
 
-POLL_MS = 100
 NOISY_LOGGERS = ("httpx", "mcp", "main", "kleinanzeigen", "FastMCP")
-# (key, label, type). Category, sort and AI files stay in search.toml ("Open file").
-FIELDS = [
-    ("Location", [("location.home_zip", "Home postcode", str),
-                  ("location.local_radius_km", "Local radius (km, marks pickup-friendly)", int)]),
-    ("Budget", [("budget.limit_eur", "Price limit (€; which price: Selection rules)", int),
-                ("budget.target_eur", "Act-fast target (€)", int),
-                ("budget.stretch_eur", "Stretch for tier 0-1 deals (€)", int),
-                ("budget.am4_max_eur", "Cap for AM4 + 64 GB (€)", int),
-                ("budget.vb_discount", "Expected VB haggle (0.05-0.15)", float),
-                ("budget.special_max_eur", "Special cases: max incl. GPU (€)", int)]),
-    ("Search", [("search.ask_min_eur", "Asking price from (€)", int),
-                ("search.ask_max_eur", "Asking price to (€)", int),
-                ("search.pages_per_term", "Pages per term (30 ads each)", int),
-                ("search.max_requests", "Max search requests", int),
-                ("search.max_details", "Max full listings read", int),
-                ("search.delay_s", "Pause between requests (s)", float),
-                ("search.full_text_all", "Read full text of every listing", bool),
-                ("search.reuse_days", "Reuse saved full text up to (days)", int),
-                ("bundles.enabled", "Search AM5 bundles too", bool)]),
-]
-LISTS = [("search.terms", "Search terms (GPUs, AM5, RAM)"), ("bundles.terms", "Bundle terms"),
-         ("search.broad_terms", "Broad terms (searched last)")]
+RUN_COLUMNS = (("when", "Date / time", 130), ("kind", "Kind", 250), ("listings", "Listings", 70),
+               ("passing", "Passing", 70), ("top", "Top pick", 520))
+ERROR_COLOR, OK_COLOR, NOTE_COLOR = "#b00020", "#1b5e20", "#555"
 
 
-class QueueHandler(logging.Handler):
-    def __init__(self, q: queue.Queue):
-        super().__init__()
-        self.q = q
+def run_stats(folder: Path) -> dict:
+    try:
+        return json.loads((folder / "run.json").read_text(encoding="utf-8")).get("stats", {})
+    except (OSError, ValueError):
+        return {}
 
-    def emit(self, record: logging.LogRecord) -> None:
-        self.q.put(("log", self.format(record)))
+
+def run_info(folder: Path) -> tuple:
+    """(when, kind, listings, passing, top pick) of a saved run, for the list."""
+    name = folder.name
+    when = f"{name[:10]} {name[11:13]}:{name[13:15]}"
+    stats = run_stats(folder)
+    kind = f"re-evaluation of {stats['review_of']}" if stats.get("review_of") else "search"
+    passing, top = 0, "—"
+    try:
+        with (folder / "listings.jsonl").open(encoding="utf-8") as f:
+            for line in f:                      # passing listings come first in the file
+                r = json.loads(line)
+                if r["reject"]:
+                    break
+                passing += 1
+                if top == "—" and r["track"] == "pc" and r.get("featured"):
+                    top = f"{r['ask']:g} € · {r['title']}"
+    except (OSError, ValueError, KeyError):
+        return when, kind, "?", "?", "unreadable run"
+    return when, kind, stats.get("unique", "?"), passing, top
+
+
+def last_search_requests() -> int:
+    """Search requests of the newest saved search: the estimate for the next one."""
+    return next((n for n in (run_stats(p).get("requests", 0) for p in deals.list_runs()) if n), 0)
 
 
 class App(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
         self.title("Kleinanzeigen PC search")
-        self.geometry("1040x800")
-        self.minsize(820, 600)
-        self.q: queue.Queue = queue.Queue()
-        self.vars: dict[str, tk.Variable] = {}
-        self.texts: dict[str, tk.Text] = {}
-        self.callback = None
-        self.tabs = ttk.Notebook(self)
-        self.tabs.pack(fill="both", expand=True, padx=8, pady=8)
-        self._build_settings()
-        self.rules_tab = RulesTab(self.tabs, self)
-        self.tabs.add(self.rules_tab, text="2. Selection rules")
-        self._build_run()
-        self.results_tab = ResultsTab(self.tabs, self)
-        self.tabs.add(self.results_tab, text="4. Results")
+        self.geometry("1100x780")
+        self.minsize(1040, 600)
+        self.infos: dict[str, tuple] = {}       # run folder name -> its row, read once
+        bar = ttk.Frame(self, padding=(8, 8, 8, 4))
+        bar.pack(fill="x")
+        self.run_btn = ttk.Button(bar, text="Run search", command=self.run_search)
+        self.run_btn.pack(side="left")
+        self.review_btn = ttk.Button(bar, text="Re-evaluate saved run", command=self.reevaluate)
+        self.review_btn.pack(side="left", padx=6)
+        ttk.Button(bar, text="Save settings", command=self.save).pack(side="left", padx=(18, 0))
+        ttk.Button(bar, text="Undo changes", command=self.reload_settings).pack(side="left", padx=6)
+        ttk.Button(bar, text="Open search.toml", command=lambda: os.startfile(config.DEFAULT_FILE)).pack(side="right")
+        self.msg = ttk.Label(self, wraplength=1060, justify="left", padding=(8, 0))
+        self.msg.pack(anchor="w")
+        panes = ttk.PanedWindow(self, orient="vertical")
+        panes.pack(fill="both", expand=True, padx=8, pady=8)
+        self.settings = SettingsTable(panes)
+        panes.add(self.settings, weight=3)
+        runs = ttk.LabelFrame(panes, text="Saved runs — double-click opens the results; select one to re-evaluate "
+                                          "(none selected: the newest)", padding=6)
+        self.runs = ttk.Treeview(runs, columns=[c for c, *_ in RUN_COLUMNS], show="headings", height=7,
+                                 selectmode="browse")
+        for col, title, width in RUN_COLUMNS:
+            self.runs.heading(col, text=title)
+            self.runs.column(col, width=width, stretch=col == "top")
+        scroll = ttk.Scrollbar(runs, orient="vertical", command=self.runs.yview)
+        self.runs.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        self.runs.pack(side="left", fill="both", expand=True)
+        self.runs.bind("<Double-1>", self._open_run)
+        panes.add(runs, weight=1)
         self.reload_settings()
-        self.results_tab.refresh_runs()
-        self.after(POLL_MS, self._poll)
+        self.refresh_runs()
 
-    # ---- settings tab ----
-    def _build_settings(self) -> None:
-        tab = ttk.Frame(self.tabs, padding=10)
-        self.tabs.add(tab, text="1. Settings")
-        grid = ttk.Frame(tab)
-        grid.pack(fill="x")
-        for col, (title, fields) in enumerate(FIELDS):
-            box = ttk.LabelFrame(grid, text=title, padding=8)
-            box.grid(row=0, column=col, sticky="nsew", padx=4)
-            grid.columnconfigure(col, weight=1)
-            for row, (key, label, kind) in enumerate(fields):
-                self.vars[key] = make_field(box, row, label, kind)
-        for key, label in LISTS:
-            ttk.Label(tab, text=f"{label} — separate with commas or new lines").pack(anchor="w", pady=(10, 2))
-            text = tk.Text(tab, height=3, wrap="word", font=("Segoe UI", 9))
-            text.pack(fill="x")
-            self.texts[key] = text
-        bar = ttk.Frame(tab)
-        bar.pack(fill="x", pady=(12, 0))
-        ttk.Button(bar, text="Save and start search", command=self.save_and_start).pack(side="left")
-        ttk.Button(bar, text="Save only", command=self.save).pack(side="left", padx=6)
-        ttk.Button(bar, text="Undo changes", command=self.reload_settings).pack(side="left")
-        ttk.Button(bar, text="Open file (advanced)", command=lambda: os.startfile(config.DEFAULT_FILE)).pack(side="right")
-        self.form_msg = ttk.Label(tab, text="", foreground="#555", wraplength=940, justify="left")
-        self.form_msg.pack(anchor="w", pady=(8, 0))
+    def say(self, text: str, color: str = NOTE_COLOR) -> None:
+        self.msg.configure(text=text, foreground=color)
 
     def reload_settings(self) -> None:
         try:
-            self.data = config.raw()
-        except Exception as exc:  # unreadable TOML: say so, keep the window usable
-            self.form_msg.configure(text=f"search.toml can't be read: {exc}", foreground="#b00020")
+            self.settings.load()
+        except (OSError, ValueError) as exc:    # unreadable TOML: say so, keep the window usable
+            self.say(f"search.toml can't be read: {exc}", ERROR_COLOR)
             return
-        for key, var in self.vars.items():
-            var.set(get_key(self.data, key))
-        for key, text in self.texts.items():
-            text.delete("1.0", "end")
-            text.insert("1.0", ", ".join(get_key(self.data, key)))
-        self.rules_tab.load(self.data)
-        self.form_msg.configure(text="Edit the fields, then save. Category, sort and AI files: Open file.",
-                                foreground="#555")
-
-    def _changes(self) -> dict:
-        edits = changed([f for _, fields in FIELDS for f in fields], self.vars, self.data)
-        for key, text in self.texts.items():
-            value = parse_list(text.get("1.0", "end"))
-            if value != get_key(self.data, key):
-                edits[key] = value
-        return edits
+        self.say("Edit any value; it is saved with Save settings, Run search or Re-evaluate.")
 
     def save(self) -> bool:
         try:
-            edits = self._changes()
-            if edits:
-                config.save(edits)
-            config.load()   # also validates an unchanged file
-        except ValueError as exc:
-            self.form_msg.configure(text=str(exc), foreground="#b00020")
+            n = self.settings.save()
+        except (OSError, ValueError) as exc:
+            self.say(str(exc), ERROR_COLOR)
             return False
-        self.reload_settings()
-        self.form_msg.configure(text=f"Saved ({len(edits)} change{'s' if len(edits) != 1 else ''}).",
-                                foreground="#1b5e20")
+        self.say(f"Saved ({n} change{'' if n == 1 else 's'}).", OK_COLOR)
         return True
 
-    def save_and_start(self) -> None:
-        if self.save():
-            self.tabs.select(2)
-            self.start()
+    def refresh_runs(self, select: str | None = None) -> None:
+        self.runs.delete(*self.runs.get_children())
+        for folder in deals.list_runs():
+            if folder.name not in self.infos:
+                self.infos[folder.name] = run_info(folder)
+            self.runs.insert("", "end", iid=folder.name, values=self.infos[folder.name])
+        if select and self.runs.exists(select):
+            self.runs.selection_set(select)
+            self.runs.see(select)
 
-    # ---- run tab ----
-    def _build_run(self) -> None:
-        tab = ttk.Frame(self.tabs, padding=10)
-        self.tabs.add(tab, text="3. Run")
-        bar = ttk.Frame(tab)
-        bar.pack(fill="x")
-        self.run_btn = ttk.Button(bar, text="Start search", command=self.start)
-        self.run_btn.pack(side="left")
-        self.counter = ttk.Label(tab, text="Listings found: 0 · full listings: 0", font=("Segoe UI", 12, "bold"))
-        self.counter.pack(anchor="w", pady=(10, 2))
-        self.status = ttk.Label(tab, text="Start from the Settings tab, or press Start search.", foreground="#555")
-        self.status.pack(anchor="w")
-        self.log = tk.Text(tab, wrap="word", font=("Consolas", 9), state="disabled")
-        self.log.tag_config("error", foreground="#b00020")
-        self.log.tag_config("summary", font=("Consolas", 10, "bold"))
-        self.log.pack(fill="both", expand=True, pady=(8, 0))
+    def open_results(self, folder: Path) -> ResultsWindow | None:
+        try:
+            return ResultsWindow(self, folder)
+        except (OSError, ValueError, KeyError) as exc:
+            self.say(f"{folder.name} can't be opened: {type(exc).__name__}: {exc}", ERROR_COLOR)
+            return None
 
-    def _show(self, text: str, tag: str | None = None, replace: bool = False) -> None:
-        self.log.configure(state="normal")
-        if replace:
-            self.log.delete("1.0", "end")
-        self.log.insert("end", text + "\n", tag or ())
-        self.log.see("end")
-        self.log.configure(state="disabled")
+    def _open_run(self, event) -> None:
+        name = self.runs.identify_row(event.y)
+        if name:
+            self.open_results(deals.RUNS_DIR / name)
 
-    def start(self) -> None:
-        self.run_btn.configure(state="disabled")
-        self.counter.configure(text="Listings found: 0 · full listings: 0")
-        self._show("Starting search…", replace=True)
-        self.status.configure(text="Running. This takes a while; the site is queried politely.")
-        self.start_job(lambda: deals.run(on_progress=lambda counts: self.q.put(("progress", counts))),
-                       self._search_done)
-
-    def _search_done(self, summary: dict | None, error: str | None) -> None:
-        self.run_btn.configure(state="normal")
-        if error:
-            self.status.configure(text="Search failed. See the message above.")
+    def run_search(self) -> None:
+        if not self.save():
             return
-        self.status.configure(text=f"Done. Results in {summary['folder'].name}; see the Results tab.")
-        self.rules_tab.refresh_runs(select=summary["folder"].name)
+        cfg = config.load()
+        self._start("Search", lambda progress: deals.run(on_progress=progress),
+                    max_requests=cfg.max_requests, expected_requests=last_search_requests())
 
-    def start_job(self, work, callback) -> None:
-        """Run `work()` off the UI thread with the log attached; `callback(summary, error)` after."""
-        self.callback = callback
+    def reevaluate(self) -> None:
+        runs = self.runs.selection() or self.runs.get_children()
+        if not runs:
+            self.say("No saved run yet: run a search first.", ERROR_COLOR)
+            return
+        if not self.save():
+            return
+        folder = deals.RUNS_DIR / runs[0]       # read on the UI thread, not in the worker
+        self._start(f"Re-evaluating {folder.name}", lambda progress: deals.review(folder, on_progress=progress))
 
-        def job() -> None:
-            handler = QueueHandler(self.q)
-            handler.setFormatter(logging.Formatter("%(message)s"))
-            log = logging.getLogger("deals")
-            log.addHandler(handler)
-            try:
-                self.q.put(("done", work()))
-            except Exception as exc:  # shown in the window instead of a silent dead thread
-                self.q.put(("error", f"{type(exc).__name__}: {exc}"))
-            finally:
-                log.removeHandler(handler)
+    def _start(self, title: str, work, **kwargs) -> RunWindow:
+        self.run_btn.configure(state="disabled")
+        self.review_btn.configure(state="disabled")
+        self.job = RunWindow(self, title, work, self._done, **kwargs)
+        return self.job
 
-        threading.Thread(target=job, daemon=True).start()
-
-    def _poll(self) -> None:
-        while not self.q.empty():
-            kind, payload = self.q.get()
-            if kind == "progress":
-                read = f"{payload['details_done']} / {payload['details_total']}" if payload["details_total"] else "0"
-                self.counter.configure(text=f"Listings found: {payload['found']} · full listings: {read}")
-            elif kind == "log":
-                self._show(payload)
-            elif kind == "error":
-                self._show(payload, "error")
-                self.callback(None, payload)
-            else:
-                self._show("\n" + payload["text"], "summary")
-                self.callback(payload, None)
-                self.results_tab.refresh_runs(select=payload["folder"].name)
-                self.tabs.select(3)
-        self.after(POLL_MS, self._poll)
+    def _done(self, summary: dict | None) -> None:
+        self.run_btn.configure(state="normal")
+        self.review_btn.configure(state="normal")
+        if summary:
+            self.refresh_runs(select=summary["folder"].name)
+            self.results = self.open_results(summary["folder"])
 
 
 def main() -> None:

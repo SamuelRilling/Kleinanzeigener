@@ -68,7 +68,7 @@ class SettingsTable(ttk.Frame):
         super().__init__(master)
         self.path = path or config.DEFAULT_FILE
         self.data, self.widgets = {}, {}          # key -> BooleanVar | StringVar | tk.Text
-        self.canvas = tk.Canvas(self, highlightthickness=0)
+        self.canvas = tk.Canvas(self, highlightthickness=0, height=470)
         scroll = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
         self.canvas.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")
