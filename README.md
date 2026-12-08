@@ -12,26 +12,32 @@ pricing. A final AI pass, primed by the files it writes, picks the deal and draf
 
 ## Start
 
-Double-click `launch.bat` (or `python deals.py` for a console run with `search.toml` as is).
+Create the desktop shortcut once; it opens the app with no console window:
 
-| Tab | What it does |
+```powershell
+powershell -ExecutionPolicy Bypass -File .\make_shortcut.ps1
+```
+
+The shortcut points at the folder the script is in: run it again if you move the project. `launch.bat` opens the
+same window without a shortcut; `python deals.py` is a console run with `search.toml` as is.
+
+| Window | What it does |
 |---|---|
-| Settings | `search.toml` as fields: home, budget, price range, request limits, search terms. **Save and start search**. |
-| Selection rules | What passes: price basis (list / effective), DDR4 floor, VRAM minimum, Intel, pickup-only, scam signals, fix costs, PSU wattage, under/overpriced thresholds. Each rule shows how many listings it drops. **Save rules and re-evaluate** re-judges a saved run offline in seconds. |
-| Run | Live counter and log. |
-| Results | Any run as a table (underpriced, featured, passing, bundles, special cases, closest misses, filtered) with the full card and listing text. **Copy AI prompt**, **Copy offer prompt**, **Copy performance prompt**, **Copy price prompt**. |
+| Main | Every `search.toml` setting in one table (section, setting, value, the file's comment as help): home, budget, rules, fix costs, search, bundles, price thresholds, AI files. **Run search**, **Re-evaluate saved run** (the selected one, else the newest; offline), **Save settings**, **Undo changes**. Run and Re-evaluate save first. Below: the saved runs with date, kind, listings, passing and top pick; double-click opens one. |
+| Output | Opens for each search or re-evaluation: progress bars (search requests and full listings read, or listings judged), elapsed time, estimated time left in the current step, listings, errors, log. |
+| Results | Opens when a run ends. Tabs: **List** (`results.md`, links clickable), **Table** (underpriced, featured, passing, bundles, special cases, closest misses, filtered, with the full card), **Raw text** (every listing's full text), **Prompts** (AI, offer, performance and price calibration prompt, each with **Copy**), **Rules** (the values that run used and how many listings each rule dropped). |
 
 ## Workflow
 
-1. **Search** (Settings tab). Writes `runs/<date_time>/`, a complete dataset. Repeat searches within a week reuse
+1. **Search** (main window, **Run search**). Writes `runs/<date_time>/`, a complete dataset. Repeat searches within a week reuse
    saved listing text, so they cost far fewer API calls.
-2. **Tune the rules** (Selection rules tab) and re-evaluate the saved run. No new search needed.
-3. **Calibrate prices** (optional, recommended). On the Results tab, select a run and press **Copy price
-   prompt**. Give it to an agent, which fits used part prices to that run's `components.csv` by hand. It then
+2. **Tune the rules** in the settings table and press **Re-evaluate saved run**. No new search needed.
+3. **Calibrate prices** (optional, recommended). Open a run, go to **Prompts › Price calibration prompt** and
+   press **Copy**. Give it to an agent, which fits used part prices to that run's `components.csv` by hand. It then
    sanity-checks them against expectations and writes `prices.toml`. Re-evaluate: every listing gets a fair
    price, and the underpriced ones (likely good deals) are flagged and listed first. Part prices the check found
    off, conflicting or thin are marked ⚠ on every listing that uses them.
-4. **AI pass.** On the Results tab, press **Copy AI prompt** and give it to an AI. It verifies the shortlist
+4. **AI pass.** In the results window, go to **Prompts › AI prompt**, press **Copy** and give it to an AI. It verifies the shortlist
    against the listing text, picks one, and writes the seller messages.
 
 ## How a listing is judged
@@ -52,7 +58,7 @@ Double-click `launch.bat` (or `python deals.py` for a console run with `search.t
 | Path | Contents |
 |---|---|
 | `Target.md` | The Deal Evaluation Brief: the binding rules |
-| `search.toml` | All settings (edited by the Settings and Selection rules tabs) |
+| `search.toml` | All settings (edited in the main window's table) |
 | `prices.toml` | Fair used part prices, written by the calibration agent (absent until the first calibration) |
 | `prompts/ai_pass.md` | Priming for the final AI pass: pick, speed per model version, maximum price, seller messages |
 | `prompts/best_offer.md` | Comparison pass, **best offer**: the top candidates part by part, used value, fair value, maximum price, ranked by value |
@@ -63,7 +69,7 @@ Double-click `launch.bat` (or `python deals.py` for a console run with `search.t
 
 Code: `config.py` / `policy.py` (settings), `text.py` / `parse.py` (text → parts), `hardware.py` (component
 knowledge), `rules.py` (the Brief as code), `prices.py` (fair prices), `deals.py` (search pipeline), `report.py`
-(run folder), `ui*.py` (window).
+(run folder), `ui*.py` (windows).
 
 ## Tests
 
