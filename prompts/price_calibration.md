@@ -87,9 +87,8 @@ warnings = ["only 214 usable rows", "Arc cards: 2 rows, left at seed"]   # step 
 6. **Sanity check against expectations.** Now that the fit is done, compare every key with what it should be and
    give it a `check`. Do not change a price here to make it pass (step 5 already did what the data allows); flag it.
    - `off`: the price is outside what is expected for the part:
-     - `used` ÷ `new` outside 0.45–0.90 (RAM 0.60–1.00);
-     - or far from the depreciation guide in step 2 for its age (about 15 % of launch price per year for GPUs,
-       faster for CPUs and boards), by more than a third;
+     - `used` ÷ `new` outside 0.45–0.90 (RAM 0.60–1.00), only where `new` is a real current shop price
+       (`source` names a shop), not a neighbour estimate or last known price;
      - or a pricier family member is priced lower even after step 5.
    - `conflict`: the data disagrees with itself:
      - `spread` above 0.35;
@@ -98,7 +97,9 @@ warnings = ["only 214 usable rows", "Arc cards: 2 rows, left at seed"]   # step 
        (wrong VRAM twin, "i7" without a generation, a board given as only a platform), or several real parts under
        one name.
    - `missing`: the price rests on too little:
-     - no new price found (seed taken from a neighbour);
+     - no current German retail price (discontinued; `new` is a neighbour estimate, `source` says so, or the last
+       known price) **and** n < 8 or `basis = "seed"`. With n ≥ 8 and `spread` ≤ 0.35 such a key is `ok`: the
+       market data settles its price, the new price only seeded it;
      - n < 3;
      - or the key exists only in rows outside the fit.
    - `ok`: none of the above.

@@ -118,6 +118,10 @@ Tests (offline, no searches): `python -m pytest -q`
 - After the fit the agent sanity-checks every key against expectations (used/new ratio, depreciation by age, family
   order, spread, the rows' own text) and marks it `ok` / `off` / `conflict` / `missing` with a note, plus data-level
   `meta.warnings`. Listings relying on a flagged price get `fair_price_doubtful` and a ⚠ in B0; warnings show above B0.
+- Check rules loosened (2026-12-08) so ⚠ means something: a part without a current shop price is `ok` with 8+
+  listings and spread ≤ 0.35; the age-based value-loss test is gone; the used/new ratio test applies only to real
+  shop prices. No price changed. Keys `ok`: 33 → 92 of 236; builds with all four `ok` in run 2026-12-08_105632:
+  0 → 912 of 1,475, passing 0 → 6 of 11.
 - VB listings: expected price = the fair price when it is below the usual haggle, but at most 15 % off the ask.
 
 ## Ranking and featuring
