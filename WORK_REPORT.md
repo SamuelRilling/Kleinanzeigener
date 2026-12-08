@@ -78,6 +78,14 @@ Tests (offline, no searches): `python -m pytest -q`
 - **Negation.** "kein Netzteil", "ohne SSD" become missing parts (priced as fixes); "nicht defekt" passes.
 - **Intel CPUs** are read to the model: i5-13600KF → 13th gen, Core Ultra 7 265K → LGA1851. "i5 9400F" is not
   mistaken for a Ryzen. A bare "i7" gets the oldest generation its board allows, else 12th (flagged, asked).
+- **Suggestions are not parts.** "beispielsweise einer RTX 3060", "z. B.", "empfohlen" are skipped; low-end
+  cards (GT 1030/730/710, GTX 1050/970/980, RX 550/560/5500 XT) are known, so a labelled weak card is not
+  replaced by a suggested strong one. VRAM may follow model words ("RTX 3060 Twin Edge OC 8GB").
+- **Parts sets.** A title with "Bundle" / "Aufrüstkit" that does not call itself a PC is a set of parts: no PSU,
+  SSD or case unless named (confirmed fixes, flag `parts_set`). "Ohne Arbeitsspeicher" means 0 GB.
+- **Price and storage wording.** "600 € VB" / "VHB" in the text counts as VB. "Speicher würde extra kosten"
+  means no SSD. Named SATA drives (860/870 EVO, MX500, A400 …) are a confirmed SSD fix; a free "M.2-Slot" is
+  not an NVMe drive. H310/H410/H510/H610/A320/A520 micro-ATX boards ("…M") have 2 RAM slots.
 - **Pickup only.** "nur Abholung", "kein Versand", "Selbstabholer", "wird nicht versendet" or the listing's
   `Versand: Nur Abholung` set `pickup_only`.
 - **Conflicts.** Title and description disagreeing (e.g. 32 vs 16 GB, two GPUs) mark the part assumed and
