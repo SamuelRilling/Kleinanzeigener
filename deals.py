@@ -29,6 +29,8 @@ MARKET_MIN_SAMPLES = 4
 INCOMPLETE_ERROR_SHARE = 0.2      # more failed detail fetches than this -> results marked INCOMPLETE
 OVER_BUDGET_DETAIL_SLACK = 100    # snippet over policy by up to this may still pass with the full text
 
+JUDGE_EVERY = 25                  # progress report interval while judging
+
 log = logging.getLogger("deals")
 
 # Rejects that a fuller description cannot undo.
@@ -37,12 +39,15 @@ FINAL_AT_SNIPPET = {"intel_platform", "intel_arc", "not_desktop", "mini_pc_or_ha
 
 
 class Progress:
-    """Live counts for the launcher: unique listings found so far, full listings read."""
+    """Live counts for the launcher: unique listings found so far, search requests made, full
+    listings read; on a re-evaluation, listings judged."""
 
     def __init__(self, callback=None):
         self.callback, self.ids, self.done, self.total = callback, set(), 0, 0
+        self.requests, self.judged, self.judged_total = 0, 0, 0
 
-    def found(self, ads: list[dict]) -> None:
+    def found(self, ads: list[dict], requests: int = 0) -> None:
+        self.requests = requests
         self.ids.update(a["id"] for a in ads)
         self._emit()
 
@@ -50,9 +55,15 @@ class Progress:
         self.done, self.total = done, total
         self._emit()
 
+    def judge(self, done: int, total: int) -> None:
+        self.judged, self.judged_total = done, total
+        if done % JUDGE_EVERY == 0 or done == total:
+            self._emit()
+
     def _emit(self) -> None:
         if self.callback:
-            self.callback({"found": len(self.ids), "details_done": self.done, "details_total": self.total})
+            self.callback({"found": len(self.ids), "details_done": self.done, "details_total": self.total,
+                           "requests": self.requests, "judged": self.judged, "judged_total": self.judged_total})
 
 
 async def call(client, tool: str, args: dict, stats: dict) -> dict | None:
@@ -84,7 +95,7 @@ async def search(client, cfg: config.Config, stats: dict, label: str, extra: dic
         await asyncio.sleep(cfg.delay_s)
         ads = (data or {}).get("results", [])
         hits.update({a["id"]: a for a in ads})
-        progress.found(ads)
+        progress.found(ads, stats["requests"])
         if not data or not data.get("has_more"):
             break
     stats["terms"][label] = len(hits)
@@ -249,17 +260,23 @@ async def fetch_details(client, cfg: config.Config, todo: list[dict], by_id: dic
     return details, inactive
 
 
-def evaluate(cfg: config.Config, hits: list[dict], details: dict, stats: dict) -> dict:
+def evaluate(cfg: config.Config, hits: list[dict], details: dict, stats: dict,
+             progress: Progress | None = None) -> dict:
     """Pure judging, no API calls: every listing is assessed on its full text when one was
     read, else on the search preview (flagged `preview_only` if it passes)."""
     stats = {**stats, "rejects": dict(stats.get("rejects", {}))}
-    snippet = [rules.assess(h, cfg.policy, table=cfg.prices) for h in hits]
+    progress, steps = progress or Progress(), 2 * len(hits)   # two passes over every listing
+    snippet = []
+    for h in hits:
+        snippet.append(rules.assess(h, cfg.policy, table=cfg.prices))
+        progress.judge(len(snippet), steps)
     medians = gpu_medians(snippet)
     final = []
     for h, s in zip(hits, snippet):
         row = details.get(h["id"])
         gpu = (s["build"]["gpu"] or {}).get("name")
         final.append(rules.assess(row, cfg.policy, medians.get(gpu), cfg.prices) if row else s)
+        progress.judge(len(hits) + len(final), steps)
     for r in final:
         if r["reject"]:
             count(stats, r["reject"])
@@ -295,10 +312,10 @@ async def scan(cfg: config.Config, progress: Progress | None = None, cache: dict
         details, inactive = await fetch_details(client, cfg, todo, by_id, cache, stats, progress)
     hits = [h for h in hits if h["id"] not in inactive]
     stats["unique"] = len(hits)
-    return evaluate(cfg, hits, details, stats)
+    return evaluate(cfg, hits, details, stats, progress)
 
 
-def reevaluate(folder: Path, cfg: config.Config) -> dict:
+def reevaluate(folder: Path, cfg: config.Config, progress: Progress | None = None) -> dict:
     """Judge a saved dataset with the current rules: no searches, no API calls."""
     rows = load_dataset(folder)
     source = json.loads((folder / "run.json").read_text(encoding="utf-8")).get("stats", {})
@@ -306,12 +323,14 @@ def reevaluate(folder: Path, cfg: config.Config) -> dict:
              "requests": 0, "details": 0, "reused": sum("attributes" in r for r in rows), "detail_errors": 0,
              "detail_skipped": 0, "terms": source.get("terms", {}), "errors": [], "capped": source.get("capped", False),
              "rejects": {}, "unique": len(rows)}
-    return evaluate(cfg, rows, {r["id"]: r for r in rows if "attributes" in r}, stats)
+    progress = progress or Progress()
+    progress.found(rows)
+    return evaluate(cfg, rows, {r["id"]: r for r in rows if "attributes" in r}, stats, progress)
 
 
 def run(cfg_path: Path | None = None, on_progress=None) -> dict:
     """Load settings, search, write runs/<date_time>/. Returns a short summary.
-    `on_progress(counts)` receives live counts (found, details_done, details_total)."""
+    `on_progress(counts)` receives live counts (see Progress)."""
     cfg = config.load(cfg_path)
     result = asyncio.run(scan(cfg, Progress(on_progress)))
     RUNS_DIR.mkdir(exist_ok=True)
@@ -322,9 +341,9 @@ def run(cfg_path: Path | None = None, on_progress=None) -> dict:
     return summary
 
 
-def review(folder: Path, cfg_path: Path | None = None) -> dict:
+def review(folder: Path, cfg_path: Path | None = None, on_progress=None) -> dict:
     """Re-evaluate a saved run with the current settings into runs/<date_time>_review/."""
-    result = reevaluate(folder, config.load(cfg_path))
+    result = reevaluate(folder, config.load(cfg_path), Progress(on_progress))
     out = report.write_run(RUNS_DIR, result, suffix="_review")
     summary = report.summary(result, out)
     log.info("\n%s", summary["text"])

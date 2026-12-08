@@ -150,7 +150,8 @@ def test_progress_counts_unique_listings():
     p.found([{"id": "1"}, {"id": "2"}])
     p.found([{"id": "2"}, {"id": "3"}])
     p.detail(1, 5)
-    assert seen[-1] == {"found": 3, "details_done": 1, "details_total": 5}
+    assert {k: seen[-1][k] for k in ("found", "details_done", "details_total")} == {
+        "found": 3, "details_done": 1, "details_total": 5}
 
 
 def _saved_run(tmp_path: Path, rows: list[dict]) -> Path:

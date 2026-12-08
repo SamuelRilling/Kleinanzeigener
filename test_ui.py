@@ -62,3 +62,19 @@ def test_a_bad_value_leaves_the_file_alone(table):
         with pytest.raises(ValueError, match="max_requests"):
             table.save()
     assert table.path.read_text(encoding="utf-8") == text
+
+
+def test_progress_reports_requests_and_judged_listings():
+    import deals
+    seen = []
+    progress = deals.Progress(seen.append)
+    progress.found([{"id": "1"}], requests=4)
+    progress.judge(2, 2)
+    assert seen[0]["requests"] == 4 and seen[0]["found"] == 1
+    assert seen[-1]["judged"] == seen[-1]["judged_total"] == 2
+
+
+def test_time_left_follows_the_pace():
+    import ui_run
+    assert ui_run.time_left(10, 30, 5) == "0:10" and ui_run.time_left(0, 30, 5) == "—"
+    assert ui_run.clock(3725) == "1:02:05"
